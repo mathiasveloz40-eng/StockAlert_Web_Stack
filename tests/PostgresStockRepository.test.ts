@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { pool } from '../src/persistence/db';
-import { PostgresStockRepository } from '../src/persistence/PostgresStockRepository';
+import { pool } from '../src/adapters/out/persistence/db';
+import { PostgresStockRepository } from '../src/adapters/out/persistence/PostgresStockRepository';
 
 const repository = new PostgresStockRepository(pool);
 

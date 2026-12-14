@@ -1,13 +1,15 @@
 {
   "name": "stockalert-web-stack",
-  "version": "2.0.0",
-  "description": "Sistema de control de stock crítico y alertas de vencimiento (TypeScript)",
-  "main": "dist/server.js",
+  "version": "3.0.0",
+  "description": "StockAlert Web en Arquitectura Hexagonal (TypeScript + Express + PostgreSQL)",
+  "main": "dist/bootstrap/server.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx watch src/bootstrap/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js",
-    "test": "vitest run"
+    "start": "node dist/bootstrap/server.js",
+    "test": "vitest run",
+    "architecture:check": "depcruise src --config .dependency-cruiser.cjs",
+    "architecture:graph": "depcruise src --include-only '^src' --output-type dot > docs/dependency-graph.dot"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
@@ -19,6 +21,7 @@
     "@types/node": "^22.10.0",
     "@types/pg": "^8.11.10",
     "@types/supertest": "^6.0.2",
+    "dependency-cruiser": "^16.10.4",
     "supertest": "^7.0.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",

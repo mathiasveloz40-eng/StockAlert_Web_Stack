@@ -17,6 +17,14 @@ export type EstadoAlerta = (typeof ESTADOS_ALERTA)[keyof typeof ESTADOS_ALERTA];
 
 export type TipoMovimiento = 'INGRESO' | 'VENTA' | 'MERMA';
 
+export interface Producto {
+  id: number;
+  nombre: string;
+  categoria: string;
+  stockMinimo: number | null;
+  diasPreaviso: number | null;
+}
+
 export interface LoteConProducto {
   id: number;
   productoId: number;
@@ -27,6 +35,14 @@ export interface LoteConProducto {
   fechaVencimiento: string | null; // YYYY-MM-DD
   stockMinimo: number | null;
   diasPreaviso: number | null;
+}
+
+export interface LoteActualizado {
+  id: number;
+  productoId: number;
+  codigoLote: string;
+  saldo: number;
+  fechaVencimiento: string | null;
 }
 
 export interface AlertaEvaluada extends LoteConProducto {

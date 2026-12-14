@@ -1,14 +1,14 @@
 import { Router } from 'express';
-import { PostgresStockRepository } from '../persistence/PostgresStockRepository';
+import { AuditoriaRepository } from '../../../application/ports/out/StockRepository';
 import { exigirRolAdmin } from './rbacMiddleware';
 import { StockAlertController } from './StockAlertController';
 
 export function crearRutasStockAlert(
   controller: StockAlertController,
-  repository: PostgresStockRepository
+  auditoriaRepository: AuditoriaRepository
 ): Router {
   const router = Router();
-  const soloAdmin = exigirRolAdmin(repository);
+  const soloAdmin = exigirRolAdmin(auditoriaRepository);
 
   router.get('/alertas', controller.obtenerAlertas);
   router.post('/salidas', controller.registrarSalida);

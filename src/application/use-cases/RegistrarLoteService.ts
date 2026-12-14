@@ -1,11 +1,12 @@
-import { esFechaVencida } from '../domain/models';
-import { PostgresStockRepository } from '../persistence/PostgresStockRepository';
-import { LoteVencidoError, RecursoNoEncontradoError, ValidacionError } from './errors';
+import { esFechaVencida } from '../../domain/models';
+import { LoteVencidoError, RecursoNoEncontradoError, ValidacionError } from '../errors';
+import { RegistrarLoteUseCase } from '../ports/in/StockAlertUseCases';
+import { StockRepository } from '../ports/out/StockRepository';
 
 const FECHA_ISO_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
-export class RegistrarLoteService {
-  constructor(private readonly repository: PostgresStockRepository) {}
+export class RegistrarLoteService implements RegistrarLoteUseCase {
+  constructor(private readonly repository: StockRepository) {}
 
   async registrarLote(
     productoId: number,

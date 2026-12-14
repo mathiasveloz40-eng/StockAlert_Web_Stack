@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { AppError } from '../application/errors';
+import { AppError } from '../../../application/errors';
 
 interface PgError extends Error {
   code?: string;

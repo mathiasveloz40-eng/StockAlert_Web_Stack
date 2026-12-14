@@ -1,11 +1,15 @@
 import { Pool } from "pg";
 import {
+  AuditoriaRepository,
+  StockRepository,
+} from "../../../application/ports/out/StockRepository";
+import {
   LoteConProducto,
   MovimientoRecord,
   TipoMovimiento,
-} from "../domain/models";
+} from "../../../domain/models";
 
-export class PostgresStockRepository {
+export class PostgresStockRepository implements StockRepository, AuditoriaRepository {
   constructor(private readonly pool: Pool) {}
 
   async existeProducto(productoId: number): Promise<boolean> {

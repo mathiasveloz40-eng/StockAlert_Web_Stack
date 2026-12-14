@@ -1,17 +1,19 @@
 import { NextFunction, Request, Response } from 'express';
-import { ConsultarHistorialService } from '../application/ConsultarHistorialService';
-import { ValidacionError } from '../application/errors';
-import { EvaluarAlertasService } from '../application/EvaluarAlertasService';
-import { RegistrarLoteService } from '../application/RegistrarLoteService';
-import { RegistrarSalidaService } from '../application/RegistrarSalidaService';
-import { ROLES } from '../domain/models';
+import { ValidacionError } from '../../../application/errors';
+import {
+  ConsultarHistorialUseCase,
+  EvaluarAlertasUseCase,
+  RegistrarLoteUseCase,
+  RegistrarSalidaUseCase,
+} from '../../../application/ports/in/StockAlertUseCases';
+import { ROLES } from '../../../domain/models';
 
 export class StockAlertController {
   constructor(
-    private readonly alertasService: EvaluarAlertasService,
-    private readonly salidaService: RegistrarSalidaService,
-    private readonly loteService: RegistrarLoteService,
-    private readonly historialService: ConsultarHistorialService
+    private readonly alertasUseCase: EvaluarAlertasUseCase,
+    private readonly salidaUseCase: RegistrarSalidaUseCase,
+    private readonly loteUseCase: RegistrarLoteUseCase,
+    private readonly historialUseCase: ConsultarHistorialUseCase
   ) {}
 
   private obtenerRol(req: Request): string {
@@ -28,7 +30,7 @@ export class StockAlertController {
 
   obtenerAlertas = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const alertas = await this.alertasService.obtenerAlertas();
+      const alertas = await this.alertasUseCase.obtenerAlertas();
       res.status(200).json({ total: alertas.length, alertas });
     } catch (error) {
       next(error);
@@ -39,7 +41,7 @@ export class StockAlertController {
     try {
       const productoId = this.parsearEntero(req.body?.productoId, 'productoId');
       const cantidad = this.parsearEntero(req.body?.cantidad, 'cantidad');
-      const resultado = await this.salidaService.registrarVentaFEFO(
+      const resultado = await this.salidaUseCase.registrarVentaFEFO(
         productoId,
         cantidad,
         this.obtenerRol(req)
@@ -55,7 +57,7 @@ export class StockAlertController {
       const loteId = this.parsearEntero(req.body?.loteId, 'loteId');
       const cantidad = this.parsearEntero(req.body?.cantidad, 'cantidad');
       const motivo = typeof req.body?.motivo === 'string' ? req.body.motivo : '';
-      const resultado = await this.salidaService.registrarMerma(
+      const resultado = await this.salidaUseCase.registrarMerma(
         loteId,
         cantidad,
         motivo,
@@ -74,7 +76,7 @@ export class StockAlertController {
       const codigoLote = typeof req.body?.codigoLote === 'string' ? req.body.codigoLote : '';
       const fechaVencimiento = req.body?.fechaVencimiento;
 
-      const resultado = await this.loteService.registrarLote(
+      const resultado = await this.loteUseCase.registrarLote(
         productoId,
         codigoLote,
         cantidad,
@@ -93,7 +95,7 @@ export class StockAlertController {
       const stockMinimo = this.parsearEntero(req.body?.stockMinimo, 'stockMinimo');
       const diasPreaviso = this.parsearEntero(req.body?.diasPreaviso, 'diasPreaviso');
 
-      const producto = await this.alertasService.actualizarUmbral(
+      const producto = await this.alertasUseCase.actualizarUmbral(
         productoId,
         stockMinimo,
         diasPreaviso
@@ -110,7 +112,7 @@ export class StockAlertController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const movimientos = await this.historialService.consultar({
+      const movimientos = await this.historialUseCase.consultar({
         desde: typeof req.query.desde === 'string' ? req.query.desde : undefined,
         hasta: typeof req.query.hasta === 'string' ? req.query.hasta : undefined,
         tipo: typeof req.query.tipo === 'string' ? req.query.tipo : undefined,

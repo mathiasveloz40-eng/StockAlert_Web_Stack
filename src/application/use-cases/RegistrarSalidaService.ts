@@ -1,13 +1,14 @@
-import { seleccionarLoteFEFO } from '../domain/models';
-import { PostgresStockRepository } from '../persistence/PostgresStockRepository';
+import { seleccionarLoteFEFO } from '../../domain/models';
 import {
   RecursoNoEncontradoError,
   StockInsuficienteError,
   ValidacionError,
-} from './errors';
+} from '../errors';
+import { RegistrarSalidaUseCase } from '../ports/in/StockAlertUseCases';
+import { StockRepository } from '../ports/out/StockRepository';
 
-export class RegistrarSalidaService {
-  constructor(private readonly repository: PostgresStockRepository) {}
+export class RegistrarSalidaService implements RegistrarSalidaUseCase {
+  constructor(private readonly repository: StockRepository) {}
 
   async registrarVentaFEFO(productoId: number, cantidad: number, usuarioRol: string) {
     if (!Number.isInteger(productoId) || productoId <= 0) {

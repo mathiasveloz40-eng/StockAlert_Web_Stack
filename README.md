@@ -1,16 +1,17 @@
-# StockAlert Web — Monolito en Capas (Arquitectura de Software)
+# StockAlert Web — Arquitectura Hexagonal (Arquitectura de Software)
 
 Sistema web centralizado para el control de inventario por lotes, registro ágil de salidas bajo criterio **FEFO** (*First Expired, First Out*) y alertas tempranas de vencimiento y stock crítico en pequeños comercios.
 
 ## Arquitectura y Estructura del Proyecto
 
-El sistema sigue un estilo **monolítico organizado en capas** con dependencias estrictamente descendentes (`Presentation -> Application -> Domain <- Persistence`):
+El sistema utiliza **Arquitectura Hexagonal (Ports & Adapters)**:
 
 - `db/init/001_create_stockalert.sql`: Esquema relacional PostgreSQL (`productos`, `lotes`, `movimientos`, `auditoria`) con restricción `CHECK (saldo >= 0)` y datos semilla.
-- `src/domain/`: Modelos, constantes de estado y errores de negocio independientes de frameworks.
-- `src/persistence/`: Repositorio PostgreSQL (`pg`) con consultas parametrizadas, selección FEFO y actualización atómica condicional contra concurrencia.
-- `src/application/`: Servicios de casos de uso (`EvaluarAlertasService`, `RegistrarSalidaService`, `RegistrarLoteService`, `ConsultarHistorialService`).
-- `src/presentation/`: Rutas Express, controladores HTTP y middleware de autorización por roles (`x-user-role: ADMIN | ENCARGADO`).
+- `src/domain/`: Modelos y reglas puras independientes de frameworks.
+- `src/application/`: Puertos primarios/secundarios, errores y casos de uso.
+- `src/adapters/in/http/`: Controlador, rutas, RBAC y traducción HTTP.
+- `src/adapters/out/persistence/`: Adaptadores PostgreSQL e InMemory.
+- `src/bootstrap/`: Composition Root y arranque de Express.
 - `docs/openapi.yaml`: Especificación OpenAPI 3.0 de los endpoints.
 - `docs/bitacora.md`: Registro de incrementos y trazabilidad con los drivers arquitectónicos.
 - `tests/`: Pruebas unitarias, de persistencia y de API con Vitest y Supertest.

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { EvaluarAlertasService } from '../src/application/EvaluarAlertasService';
+import { InMemoryStockRepository } from '../src/adapters/out/persistence/InMemoryStockRepository';
+import { EvaluarAlertasService } from '../src/application/use-cases/EvaluarAlertasService';
 import { ESTADOS_ALERTA, LoteConProducto } from '../src/domain/models';
 
-describe('EvaluarAlertasService (Dominio + Aplicación TS)', () => {
+describe('EvaluarAlertasService (Hexagonal con InMemoryStockRepository)', () => {
   it('clasifica como INDETERMINADO un lote sin fecha ni umbral y como POR_VENCER uno próximo', async () => {
     const hoy = new Date();
     const enDosDias = new Date(hoy.getTime() + 2 * 24 * 60 * 60 * 1000)
@@ -34,9 +35,8 @@ describe('EvaluarAlertasService (Dominio + Aplicación TS)', () => {
       },
     ];
 
-    const service = new EvaluarAlertasService({
-      obtenerLotesConProducto: async () => lotesSimulados,
-    });
+    const repo = new InMemoryStockRepository({ lotes: lotesSimulados });
+    const service = new EvaluarAlertasService(repo);
 
     const alertas = await service.obtenerAlertas();
 

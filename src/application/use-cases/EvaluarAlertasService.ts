@@ -1,12 +1,13 @@
-import { AlertaEvaluada, evaluarEstadoLote } from '../domain/models';
-import { PostgresStockRepository } from '../persistence/PostgresStockRepository';
-import { RecursoNoEncontradoError, ValidacionError } from './errors';
+import { AlertaEvaluada, evaluarEstadoLote } from '../../domain/models';
+import { RecursoNoEncontradoError, ValidacionError } from '../errors';
+import { EvaluarAlertasUseCase } from '../ports/in/StockAlertUseCases';
+import { StockRepository } from '../ports/out/StockRepository';
 
-export class EvaluarAlertasService {
-  constructor(private readonly repository: Partial<PostgresStockRepository>) {}
+export class EvaluarAlertasService implements EvaluarAlertasUseCase {
+  constructor(private readonly repository: StockRepository) {}
 
   async obtenerAlertas(): Promise<AlertaEvaluada[]> {
-    const lotes = await this.repository.obtenerLotesConProducto!();
+    const lotes = await this.repository.obtenerLotesConProducto();
     return lotes.map((lote) => {
       const { estado, diasRestantes } = evaluarEstadoLote(lote);
       return {

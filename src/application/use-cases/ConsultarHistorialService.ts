@@ -1,12 +1,13 @@
-import { MovimientoRecord, TipoMovimiento } from '../domain/models';
-import { PostgresStockRepository } from '../persistence/PostgresStockRepository';
-import { ValidacionError } from './errors';
+import { MovimientoRecord, TipoMovimiento } from '../../domain/models';
+import { ValidacionError } from '../errors';
+import { ConsultarHistorialUseCase } from '../ports/in/StockAlertUseCases';
+import { StockRepository } from '../ports/out/StockRepository';
 
 const FECHA_ISO_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const TIPOS_VALIDOS: TipoMovimiento[] = ['INGRESO', 'VENTA', 'MERMA'];
 
-export class ConsultarHistorialService {
-  constructor(private readonly repository: PostgresStockRepository) {}
+export class ConsultarHistorialService implements ConsultarHistorialUseCase {
+  constructor(private readonly repository: StockRepository) {}
 
   async consultar(filtros: {
     desde?: string;
