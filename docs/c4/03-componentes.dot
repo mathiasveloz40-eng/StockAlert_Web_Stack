@@ -1,0 +1,41 @@
+digraph Componentes {
+  graph [bgcolor="#f6f8fc", fontname="Arial", fontsize=18, fontcolor="#17324d", labelloc=t, pad="0.35", nodesep=0.5, ranksep=0.75, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#e1effa", color="#35678c", fontname="Arial", fontsize=11, fontcolor="#142d45", margin="0.2,0.12", penwidth=1.4];
+  edge [fontname="Arial", fontsize=9.5, color="#49647a", fontcolor="#29475f", arrowsize=0.75];
+  rankdir=LR;
+  label="C4 · Componentes de la API Node.js\nRelaciones de colaboración en ejecución";
+
+  cliente [label="Cliente HTTP\nPostman / Supertest", fillcolor="#173f67", fontcolor="white"];
+
+  subgraph cluster_api {
+    label="Contenedor: API StockAlert Web (TypeScript)"; color="#6491ae"; style=rounded;
+
+    http [label="Adaptador HTTP · Express\nstockAlertRoutes · StockAlertController\nrbacMiddleware · errorHandler"];
+    salida [label="RegistrarSalidaService\nVenta FEFO y bajas por merma", fillcolor="#147c83", fontcolor="white"];
+    alertas [label="EvaluarAlertasService\nEstado de alertas y umbrales"];
+    lote [label="RegistrarLoteService\nIngreso y validación de lotes"];
+    historial [label="ConsultarHistorialService\nFiltros de movimientos"];
+    dominio [label="Dominio puro\nseleccionarLoteFEFO · evaluarEstadoLote\nesFechaVencida", fillcolor="#ffebce", color="#b46a18"];
+    repo [label="PostgresStockRepository\nPersistencia transaccional y auditoría"];
+
+    http -> salida [label="POST /salidas\nPOST /mermas"];
+    http -> alertas [label="GET /alertas\nPUT /productos/:id/umbral"];
+    http -> lote [label="POST /lotes"];
+    http -> historial [label="GET /movimientos"];
+    http -> repo [label="auditoría RBAC\n(soloAdmin)", style=dashed];
+
+    salida -> dominio [label="selecciona FEFO"];
+    alertas -> dominio [label="evalúa estado"];
+    lote -> dominio [label="valida vencimiento"];
+
+    salida -> repo [label="descuenta atómico"];
+    alertas -> repo [label="consulta / actualiza"];
+    lote -> repo [label="crea lote e ingreso"];
+    historial -> repo [label="consulta historial"];
+  }
+
+  db [label="PostgreSQL 16\nstockalert_db · puerto 5433", shape=cylinder, fillcolor="#ffebce", color="#b46a18"];
+
+  cliente -> http [label="HTTP / JSON"];
+  repo -> db [label="SQL · pg Pool"];
+}

@@ -1,0 +1,49 @@
+digraph CodigoTS {
+  graph [bgcolor="#f6f8fc", fontname="Arial", fontsize=18, fontcolor="#17324d", labelloc=t, pad="0.35", nodesep=0.5, ranksep=0.8, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#e1effa", color="#35678c", fontname="Arial", fontsize=11, fontcolor="#142d45", margin="0.2,0.12", penwidth=1.4];
+  edge [fontname="Arial", fontsize=9.5, color="#49647a", fontcolor="#29475f", arrowsize=0.75];
+  rankdir=LR;
+  label="C4 · Código en TypeScript (flujo FEFO y límites hexagonales)\nImports de ejecución (sólida) y contratos/tipos (punteada)";
+
+  subgraph cluster_src {
+    label="src/ (GestionSalidasFEFO + adaptadores compartidos)"; color="#6491ae"; style=rounded;
+
+    controller [label="StockAlertController\nadapters/in/http/StockAlertController.ts"];
+    rbac [label="exigirRolAdmin\nadapters/in/http/rbacMiddleware.ts"];
+    errHandler [label="globalErrorHandler · notFoundHandler\nadapters/in/http/errorHandler.ts"];
+
+    uso [label="RegistrarSalidaService\napplication/use-cases/RegistrarSalidaService.ts", fillcolor="#147c83", fontcolor="white"];
+    errores [label="AppError · ValidacionError · NoAutorizadoError\nRecursoNoEncontradoError · StockInsuficienteError\napplication/errors.ts", fillcolor="#ffebce", color="#b46a18"];
+    entrada [label="RegistrarSalidaUseCase (+ otros 3)\nInterfaces · application/ports/in/StockAlertUseCases.ts", fillcolor="#ffebce", color="#b46a18"];
+    salida [label="StockRepository · AuditoriaRepository\nInterfaces · application/ports/out/StockRepository.ts", fillcolor="#ffebce", color="#b46a18"];
+
+    dominio [label="ROLES · seleccionarLoteFEFO\nevaluarEstadoLote · esFechaVencida · tipos\ndomain/models.ts"];
+
+    pgRepo [label="PostgresStockRepository\nadapters/out/persistence/PostgresStockRepository.ts"];
+    memRepo [label="InMemoryStockRepository\nadapters/out/persistence/InMemoryStockRepository.ts"];
+
+    controller -> errores [label="importa ValidacionError"];
+    controller -> dominio [label="importa ROLES"];
+    controller -> entrada [label="contrato interface", style=dashed];
+
+    rbac -> errores [label="importa NoAutorizadoError"];
+    rbac -> dominio [label="importa ROLES"];
+    rbac -> salida [label="AuditoriaRepository", style=dashed];
+
+    errHandler -> errores [label="importa AppError"];
+
+    uso -> errores [label="importa errores"];
+    uso -> dominio [label="importa seleccionarLoteFEFO"];
+    uso -> entrada [label="implements", style=dashed];
+    uso -> salida [label="usa StockRepository", style=dashed];
+
+    entrada -> dominio [label="tipos", style=dashed];
+    salida -> dominio [label="tipos", style=dashed];
+
+    pgRepo -> salida [label="implements", style=dashed];
+    pgRepo -> dominio [label="tipos", style=dashed];
+
+    memRepo -> salida [label="implements", style=dashed];
+    memRepo -> dominio [label="tipos", style=dashed];
+  }
+}
